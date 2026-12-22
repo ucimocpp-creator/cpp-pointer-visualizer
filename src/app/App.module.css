@@ -1,0 +1,38 @@
+.page {
+  max-width: 68rem;
+  margin: auto;
+  padding: 2rem 6vw;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.intro {
+  margin-top: 18vh;
+}
+
+.intro span {
+  color: var(--accent);
+  font: bold 0.875rem monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.intro h1 {
+  font-size: clamp(2.25rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  margin: 1rem 0;
+}
+
+.intro p {
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
