@@ -2,6 +2,7 @@
   max-width: 74rem;
   margin: auto;
   padding: 0 clamp(1rem, 4vw, 3rem) 2rem;
+  overflow-wrap: anywhere;
   --border: #d6deed;
   --shadow: 0 5px 16px #14224508;
 }
@@ -39,7 +40,7 @@
 .lesson h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; }
 .lesson select, .toolbar button {
   border-radius: .65rem;
-  border: 1px solid #bbc8df;
+  border: 1px solid #657598;
   background: white;
   padding: .6rem 1rem;
   font-weight: 600;
@@ -47,7 +48,15 @@
   color: var(--ink);
   cursor: pointer;
 }
-.lesson select { max-width: 100%; }
+.lesson label {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lesson select { max-width: 100%; font-size: max(1rem, 16px); }
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -73,7 +82,7 @@
 .toolbar { padding: 1rem 1.5rem; }
 .toolbar label { font-weight: 650; font-size: .9rem; flex: 1; max-width: 19rem; }
 .toolbar progress { display: block; width: 100%; margin-top: .35rem; accent-color: var(--accent); }
-.toolbar button:first-child { border-color: transparent; color: var(--muted); }
+.toolbar button:first-child { color: var(--muted); }
 .toolbar button:last-child { background: var(--accent); color: white; border-color: var(--accent); }
 .toolbar button:disabled { opacity: .5; cursor: default; }
 .toolbar button:enabled:hover { filter: brightness(.92); }
@@ -84,7 +93,7 @@
   .lesson, .toolbar { flex-direction: column; align-items: stretch; }
   .lesson { margin-top: 1rem; }
   .toolbar label { max-width: none; }
-  .toolbar div { justify-content: space-between; gap: .3rem; }
+  .toolbar div { justify-content: space-between; gap: .55rem; }
   .toolbar button { padding: .5rem; }
   .guide section, .toolbar { padding: .85rem; }
 }
@@ -106,6 +115,12 @@
 }
 .toolbar div { flex-wrap: wrap; }
 .toolbar label, .lesson select { min-width: 0; }
-@media (max-height: 24rem) {
+@media (max-width: 46rem) {
+  .toolbar { padding: .75rem; gap: .65rem; }
+  .toolbar label { display: flex; align-items: center; gap: .8rem; }
+  .toolbar progress { flex: 1; min-width: 0; margin: 0; }
+  .toolbar button { flex: auto; }
+}
+@media (max-height: 26rem), (max-width: 18rem) {
   .toolbar { position: static; }
 }

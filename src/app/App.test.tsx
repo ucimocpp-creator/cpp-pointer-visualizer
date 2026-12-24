@@ -195,3 +195,48 @@ test('keyboard navigation moves focus to the available direction and supports mi
   expect(progressValue()).toBe(0)
   expect(document.activeElement).toBe(button('Next'))
 })
+
+test('keyboard selection announces the new lesson and clears stale completion details', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  advance(2)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toMatch(/lesson complete/i)
+  const select = screen.getByLabelText('Choose lesson')
+  await user.selectOptions(select, 'pointer-reassignment')
+  expect(document.activeElement).toBe(select)
+  expect(status.textContent).toContain('Reassigning a Pointer')
+  expect(status.textContent).not.toMatch(/lesson complete|changed:|line 2/i)
+  const progress = screen.getByRole('progressbar', { name: 'Lesson progress' })
+  expect(progress.getAttribute('aria-valuetext')).toBe('Step 0 of 5')
+  await user.tab()
+  await user.keyboard('{Enter}')
+  expect(progress.getAttribute('aria-valuetext')).toBe('Step 1 of 5')
+  expect(status.textContent).toContain('Line 1.')
+})
+
+test('backward navigation announces the restored line and removes completion', () => {
+  render(<App />)
+  choose('modifying-through-pointer')
+  advance(3)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toMatch(/Line 3.*Lesson complete.*Changed: x/)
+  fireEvent.click(button('Previous'))
+  expect(status.textContent).toMatch(/Line 2.*Changed: p/)
+  expect(status.textContent).not.toMatch(/lesson complete/i)
+  const lines = within(screen.getByRole('list', { name: 'Source lines' }))
+  expect(lines.getByRole('listitem', { current: 'step' }).textContent).toBe('int* p = &x;')
+})
+
+test.each(['Enter', 'Space'])('held %s cannot reverse direction after focus transfers', async key => {
+  const user = userEvent.setup()
+  render(<App />)
+  const progress = screen.getByRole<HTMLProgressElement>('progressbar')
+  advance()
+  button('Next').focus()
+  for (const [step, destination] of [[2, 'Previous'], [1, 'Previous'], [0, 'Next'], [1, 'Next']] as const) {
+    await user.keyboard(`[${key}>4/]`)
+    expect(progress.value).toBe(step)
+    expect(document.activeElement).toBe(button(destination))
+  }
+})

@@ -36,7 +36,12 @@ export function App() {
           <MemoryVisualizer snapshot={snapshot} />
         </div>
         <div className={styles.guide}>
-          <StepExplanation snapshot={snapshot} total={total} />
+          <StepExplanation
+            snapshot={snapshot}
+            total={total}
+            lesson={example.title}
+            lineNumber={example.codeLines.findIndex(line => line.id === snapshot.activeLineId) + 1}
+          />
         </div>
         <p className={styles.notice}>Execution and memory addresses are simulated.</p>
       </main>

@@ -72,3 +72,8 @@
   }
   .cards:not(:has(article:nth-child(4))) dl { grid-template-columns: 1fr; gap: .55rem; }
 }
+.cards code, .cards dl div { min-width: 0; }
+@media (forced-colors: active) {
+  .cards article[data-changed="true"] { outline: 2px solid Highlight; }
+  .arrow { color: CanvasText; }
+}

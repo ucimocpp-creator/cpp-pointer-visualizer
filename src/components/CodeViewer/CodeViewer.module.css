@@ -33,3 +33,9 @@
   font-weight: bold;
 }
 .editor [aria-current]::before { color: #fff; }
+.editor code { min-width: 0; white-space: pre-wrap; }
+.editor [aria-current]::before { content: '▶ ' counter(line); }
+@media (forced-colors: active) {
+  .editor li:not([aria-current]) { border-left: 0; padding-left: calc(.75rem + 4px); }
+  .editor [aria-current] { border-color: Highlight; }
+}
