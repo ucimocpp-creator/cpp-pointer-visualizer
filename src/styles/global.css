@@ -23,3 +23,9 @@ code, dd { font-family: ui-monospace, Consolas, monospace; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Leave room for the focus ring when the browser scrolls to a control. */
+button, select { scroll-margin-block: .6rem; min-width: 44px; }
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}

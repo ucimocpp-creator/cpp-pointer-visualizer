@@ -5,7 +5,7 @@ export function CodeViewer({ lines, active }: { lines: Example['codeLines']; act
   return (
     <section className={styles.editor} aria-label="C++ source code">
       <h2><span aria-hidden="true">&lt;/&gt;</span> C++ source code</h2>
-      <ol>
+      <ol role="list" aria-label="Source lines">
         {lines.map(line => (
           <li key={line.id} aria-current={line.id === active ? 'step' : undefined}>
             <code>{line.text}</code>

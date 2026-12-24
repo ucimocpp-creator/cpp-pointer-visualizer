@@ -35,7 +35,16 @@ export function ExecutionControls({ step, total, reset, previous, next }: Props)
   }
 
   return (
-    <div role="group" aria-label="Execution controls">
+    <div
+      role="group"
+      aria-label="Execution controls"
+      onKeyDown={event => {
+        // A held key can follow focus to the opposite button at a boundary.
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+        }
+      }}
+    >
       <button onClick={restart} disabled={!step}><span aria-hidden="true">↺ </span>Reset</button>
       <button ref={previousButton} onClick={goBack} disabled={!step}><span aria-hidden="true">← </span>Previous</button>
       <button ref={nextButton} onClick={goForward} disabled={step === total}>Next<span aria-hidden="true"> →</span></button>
