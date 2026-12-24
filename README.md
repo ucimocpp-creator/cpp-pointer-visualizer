@@ -78,6 +78,7 @@ and [adding a lesson](docs/adding-examples.md).
 | `npm run test:watch` | Rerun affected tests during development |
 | `npm run test:coverage` | Inspect V8 coverage for missing behaviors |
 | `npm run lint` | Check ESLint and React Hooks rules |
+| `bash checks/deployment-guard.sh` | Exercise publication decisions with mock GitHub responses |
 | `npm run typecheck` | Check strict TypeScript |
 | `npm run build` | Type-check and build into `dist/` |
 | `npm audit` | Check the locked dependency tree against npm advisories |
@@ -125,15 +126,19 @@ does not model pointer copying, arithmetic, object lifetimes or arbitrary
 source input. Dense SVG connections can overlap. Text descriptions remain
 available when arrows cannot be drawn.
 
-Future work includes GitHub Actions for validation, testing on physical
-devices with screen readers, and browser checks beyond Chromium. Automated
-checks alone cannot establish WCAG conformance.
+Further checks include physical devices, screen readers and browsers beyond
+Chromium. Automated checks alone cannot establish WCAG conformance.
 
-### Milestone 8 deployment prerequisite
+## Validation and publishing
 
-The default Vite build assumes the site root. GitHub Pages project hosting
-under `/cpp-pointer-visualizer/` requires that base path when building.
-Before deployment, configure the project base and serve the resulting build
-under that prefix locally. Verify that the JavaScript, CSS, favicon and
-branding image load from the project path and that lesson navigation works
-after a reload. Root-level preview checks alone cannot verify this.
+Local development uses `/`. Production builds and Vite preview use
+`/cpp-pointer-visualizer/`. Open the URL printed by Vite. The browser suite
+checks the prefixed assets, reloads and the exact public file list.
+
+GitHub Actions validates pull requests and pushes to main with Node.js 24.
+Publishing requires a successful main push, explicit opt-in and the
+GitHub Pages environment. No analytics script is installed.
+
+- [Repository settings, deployment and rollback](docs/deployment.md)
+- [Analytics options and recommendation](docs/analytics.md)
+- [Changelog](CHANGELOG.md) and [proposed v1.0.0 notes](docs/release-v1.0.0.md)
