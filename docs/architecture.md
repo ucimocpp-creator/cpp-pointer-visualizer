@@ -26,3 +26,23 @@ move it. It sticks near the top except on short screens where space is
 limited. When a navigation action disables its own button, focus moves to
 the available direction after React updates the disabled states. A single
 polite status region groups progress, changed variables and the explanation.
+
+## SVG memory connections
+
+MemoryVisualizer resolves each pointer once per snapshot. The card and its
+decorative arrow use the same resolved object. Null pointers keep their
+textual description and have no connection. ResizeObserver measures the
+board and cards in a common coordinate system. The observer follows ordered
+cell IDs so a new target can reuse the same measurements. Changing the DOM
+membership reconnects it. With no ResizeObserver the cards retain their
+textual relationships and omit arrows.
+
+Routing supports one aligned row or column. At a panel width of 36rem
+or more, up to three cards share a row. Larger sets stay in a column.
+The same geometry applies below a row and to the right of a column by
+swapping axes. Shorter connections take inner lanes. For a shared target,
+the nearest source on each side takes the nearest port on that side,
+nesting the longer routes around it. Interleaved connections to different
+targets can cross in a single gutter. The gutter is capped at 52px so
+dense sets may have closely spaced or overlapping strokes and arrowheads.
+Mixed grids and arbitrary graph layouts are outside this design.
