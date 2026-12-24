@@ -1,19 +1,44 @@
+import { CodeViewer } from '../components/CodeViewer/CodeViewer'
+import { ExampleSelector } from '../components/ExampleSelector/ExampleSelector'
+import { ExecutionControls } from '../components/ExecutionControls/ExecutionControls'
+import { MemoryVisualizer } from '../components/MemoryVisualizer/MemoryVisualizer'
+import { ProgressIndicator } from '../components/ProgressIndicator/ProgressIndicator'
+import { StepExplanation } from '../components/StepExplanation/StepExplanation'
+import { useSimulation } from '../hooks/useSimulation'
 import styles from './App.module.css'
 
 export function App() {
+  const { example, examples, select, snapshot, total, reset, previous, next } = useSimulation()
+  const step = snapshot.stepIndex
+
   return (
     <div className={styles.page}>
       <header className={styles.brand}>
-        <img src={`${import.meta.env.BASE_URL}branding/mark.svg`} width="40" height="40" alt="" />
+        <img src={`${import.meta.env.BASE_URL}branding/mark.svg`} width="36" height="36" alt="" />
         Let's Learn C++
-      </header>
-      <main className={styles.intro}>
-        <span>Coming soon</span>
         <h1>C++ Pointer Visualizer</h1>
-        <p>
-          Follow a pointer from one variable to another, one line at a time.
-          Execution and memory addresses will be simulated.
-        </p>
+      </header>
+      <main>
+        <div className={styles.lesson}>
+          <div>
+            <small>Lesson {examples.findIndex(item => item.id === example.id) + 1} of {examples.length}</small>
+            <h2>{example.title}</h2>
+          </div>
+          <ExampleSelector examples={examples} selected={example.id} select={select} />
+        </div>
+        <p>{example.learningObjective}</p>
+        <div className={styles.toolbar}>
+          <ProgressIndicator step={step} total={total} />
+          <ExecutionControls step={step} total={total} reset={reset} previous={previous} next={next} />
+        </div>
+        <div className={styles.workspace}>
+          <CodeViewer lines={example.codeLines} active={snapshot.activeLineId} />
+          <MemoryVisualizer snapshot={snapshot} />
+        </div>
+        <div className={styles.guide}>
+          <StepExplanation snapshot={snapshot} total={total} />
+        </div>
+        <p className={styles.notice}>Execution and memory addresses are simulated.</p>
       </main>
     </div>
   )

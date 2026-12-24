@@ -1,38 +1,111 @@
 .page {
-  max-width: 68rem;
+  max-width: 74rem;
   margin: auto;
-  padding: 2rem 6vw;
+  padding: 0 clamp(1rem, 4vw, 3rem) 2rem;
+  --border: #d6deed;
+  --shadow: 0 5px 16px #14224508;
+}
+
+.brand, .lesson, .toolbar, .toolbar div {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
 }
 
 .brand {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 750;
+  font-size: 1.12rem;
+  flex-wrap: wrap;
+}
+
+.brand h1 {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .95rem;
+  font-weight: 550;
+}
+
+.lesson, .toolbar { justify-content: space-between; }
+.lesson { margin: 2rem 0 .4rem; }
+.lesson small {
+  font-size: .76rem;
+  font-weight: 750;
+  color: var(--accent);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.lesson h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; }
+.lesson select, .toolbar button {
+  border-radius: .65rem;
+  border: 1px solid #bbc8df;
+  background: white;
+  padding: .6rem 1rem;
+  font-weight: 600;
+  font-size: .94rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lesson select { max-width: 100%; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+.workspace section, .guide {
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.workspace h2 {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  gap: .65rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.workspace h2 span { font: bold 1.2rem monospace; }
+.guide { background: white; border: 1px solid var(--border); }
+.guide section { padding: 1.2rem 1.5rem; background: #eef3ff; }
+.guide h2 { color: var(--accent); margin-bottom: .35rem; }
+.toolbar { padding: 1rem 1.5rem; }
+.toolbar label { font-weight: 650; font-size: .9rem; flex: 1; max-width: 19rem; }
+.toolbar progress { display: block; width: 100%; margin-top: .35rem; accent-color: var(--accent); }
+.toolbar button:first-child { border-color: transparent; color: var(--muted); }
+.toolbar button:last-child { background: var(--accent); color: white; border-color: var(--accent); }
+.toolbar button:disabled { opacity: .5; cursor: default; }
+.toolbar button:enabled:hover { filter: brightness(.92); }
+.notice { margin-top: 1rem; text-align: center; font-size: .86rem; }
+
+@media (max-width: 46rem) {
+  .workspace { grid-template-columns: 100%; }
+  .lesson, .toolbar { flex-direction: column; align-items: stretch; }
+  .lesson { margin-top: 1rem; }
+  .toolbar label { max-width: none; }
+  .toolbar div { justify-content: space-between; gap: .3rem; }
+  .toolbar button { padding: .5rem; }
+  .guide section, .toolbar { padding: .85rem; }
+}
+@media (max-width: 29rem) {
+  .brand h1 { width: 100%; }
+  .toolbar button span { display: none; }
+  .lesson select { padding-inline: .4rem; }
 }
 
-.intro {
-  margin-top: 18vh;
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 1rem;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
 }
-
-.intro span {
-  color: var(--accent);
-  font: bold 0.875rem monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-.intro h1 {
-  font-size: clamp(2.25rem, 7vw, 5.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.055em;
-  margin: 1rem 0;
-}
-
-.intro p {
-  max-width: 48ch;
-  color: var(--muted);
-  font-size: 1.125rem;
-  line-height: 1.6;
+.toolbar div { flex-wrap: wrap; }
+.toolbar label, .lesson select { min-width: 0; }
+@media (max-height: 24rem) {
+  .toolbar { position: static; }
 }
