@@ -155,6 +155,7 @@ const malformed: [unknown, RegExp][] = [
   [undefined, /operation object/], [null, /operation object/],
   [[], /operation object/], ['write', /operation object/],
   [{}, /operation kind/], [{ kind: 42 }, /operation kind/],
+  [{ __proto__: { kind: 'DECLARE_INT' }, id: 'x', name: 'x', value: 10 }, /operation kind/],
   [{ kind: 'toString' }, /Unsupported operation/],
   [{ ...x, value: '10' }, /numeric value/],
   [{ ...p, targetId: {} }, /targetId/],
@@ -191,3 +192,31 @@ for (const sample of samples) {
     }
   })
 }
+
+test('inherited payload fields cannot supply a required value or pointer target', () => {
+  const declaration = Object.setPrototypeOf({ ...x }, { value: 42 })
+  Reflect.deleteProperty(declaration, 'value')
+  expect(() => run(declaration)).toThrow('DECLARE_INT missing value')
+
+  const alias = Object.setPrototypeOf({ ...p }, { targetId: null })
+  Reflect.deleteProperty(alias, 'targetId')
+  expect(() => run(x, alias)).toThrow('DECLARE_POINTER missing targetId')
+})
+
+test('null-prototype operations use the same required fields as ordinary objects', () => {
+  const declaration = Object.setPrototypeOf({ ...x }, null)
+  expect(run(declaration)).toEqual(run(x))
+  Reflect.deleteProperty(declaration, 'name')
+  expect(() => run(declaration)).toThrow('DECLARE_INT missing name')
+})
+
+test('an enumerable hasOwnProperty shadow is rejected as an unexpected field', () => {
+  const shadow = { ...x, hasOwnProperty: () => false }
+  expect(() => run(shadow)).toThrow(SimulationError)
+  expect(() => run(shadow)).toThrow('DECLARE_INT unexpected field hasOwnProperty')
+})
+
+test('inherited hasOwnProperty cannot override own field checks', () => {
+  const declaration = Object.setPrototypeOf({ ...x }, { hasOwnProperty: () => false })
+  expect(run(declaration)).toEqual(run(x))
+})

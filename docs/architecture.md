@@ -1,4 +1,4 @@
-# Project foundation
+# Application architecture
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev` from the repository root.
 Use `npm run preview` to inspect the output of `npm run build`.
@@ -22,14 +22,14 @@ Planned GitHub Actions checks on pushes and pull requests are `npm ci`,
 Keep deployment separate.
 
 The toolbar precedes the variable-height lesson panels so new cards cannot
-move it. It sticks near the top except on short screens where space is
+move it. It sticks near the top except on short or very narrow screens where space is
 limited. When a navigation action disables its own button, focus moves to
 the available direction after React updates the disabled states. A single
 polite status region groups progress, changed variables and the explanation.
 
 ## SVG memory connections
 
-MemoryVisualizer resolves each pointer once per snapshot. The card and its
+MemoryVisualizer resolves each pointer once per render. The card and its
 decorative arrow use the same resolved object. Null pointers keep their
 textual description and have no connection. ResizeObserver measures the
 board and cards in a common coordinate system. The observer follows ordered
@@ -46,3 +46,11 @@ nesting the longer routes around it. Interleaved connections to different
 targets can cross in a single gutter. The gutter is capped at 52px so
 dense sets may have closely spaced or overlapping strokes and arrowheads.
 Mixed grids and arbitrary graph layouts are outside this design.
+
+## Validation boundaries
+
+The [browser checks](browser-testing.md) exercise the production build.
+Playwright and axe-core run only during development and validation. The
+engine and lesson tests use independent expected memory states. The browser
+fixtures repeat only the expected arrow targets to detect rendering errors
+even when the card text and SVG agree with each other.

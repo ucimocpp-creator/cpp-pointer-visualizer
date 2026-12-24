@@ -37,6 +37,7 @@ async function lessons(page, mode, runAxe = false) {
   let count = 0
   for (const [lesson, states] of Object.entries(targets)) {
     await page.selectOption('select', lesson)
+    assert.equal(await page.locator('progress').evaluate(el => el.max), states.length - 1, lesson + ' step count')
     for (const step of states.keys()) {
       if (step) await next.press('Enter')
       await check(page, lesson, step, mode)
@@ -109,6 +110,8 @@ async function run(url, zoom) {
       const [page] = context.pages()
       page.setDefaultTimeout(5000)
       await page.goto(url)
+      const ids = await page.locator('select option').evaluateAll(options => options.map(option => option.value))
+      assert.deepEqual(ids, Object.keys(targets), 'Browser fixtures must cover every lesson in order')
       assert.deepEqual(await page.evaluate(() => [innerWidth, devicePixelRatio]), [1280 / zoom, zoom])
       if (zoom === 1) {
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })

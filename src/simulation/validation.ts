@@ -22,6 +22,7 @@ const fields = {
 
 export function validateOperation(op: Operation) {
   requireRecord(op, 'operation')
+  if (!Object.hasOwn(op, 'kind')) throw new SimulationError('Missing operation kind')
   requireText(op.kind, 'operation kind')
   if (!Object.hasOwn(fields, op.kind)) {
     throw new SimulationError('Unsupported operation: ' + op.kind)

@@ -1,0 +1,86 @@
+# Chromium regression checks
+
+Use a supported Node.js version from package.json. From the repository root, run
+
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npm run test:browser
+```
+
+If Chromium is already installed, skip the browser download and run
+`CHROMIUM_PATH=/usr/bin/chromium npm run test:browser` on Linux.
+The command builds the app and serves it on loopback for the duration of the checks.
+Playwright drives Chromium and axe-core evaluates the rendered page. Both are
+development dependencies. No external application service or account is needed.
+
+The runner exits nonzero on a failed assertion, axe violation or browser error.
+Keep stderr in CI logs. Lines starting with `MANUAL REVIEW` contain incomplete
+axe results by lesson, step, rule and selector. These require human judgment and
+do not fail the run. Axe runs WCAG A/AA tagged rules at 320 × 568 across all 26
+states. Review contrast on the patterned memory background and decorative glyphs,
+and verify that definition labels do not duplicate terms or hide memory values.
+
+## What the checks exercise
+
+- `checks/fixtures.mjs` specifies expected arrow targets independently of React.
+  Seven viewport sizes × 26 forward states give 182 baseline checks. Backward,
+  reset and live resize checks are additional. Update fixtures when changing lessons.
+- Viewport resizing changes available space. Native 200% and 400% zoom use
+  Chromium's default zoom preference in temporary profiles with a 1280 × 960
+  window. Width and device pixel ratio must match the zoom before checks run.
+  The runner converts resize widths from CSS pixels to window pixels at each zoom.
+- All lessons run with WCAG text spacing at normal and both enlarged zoom levels.
+  Forced colors are emulated on desktop and mobile. Checks use computed styles,
+  SVG endpoint geometry and sampled path points. They cannot assess every theme.
+- Held Enter and Space exercise both boundaries. Repeated keydowns are canceled
+  inside the controls so a focus change cannot reverse direction. Native initial
+  activation and fresh presses remain available without timers. Focus and hit
+  testing after scrolling cover sticky and short-screen static controls.
+  The 44 CSS pixel minimum is a project target for buttons and the selector.
+
+## Manual checks still needed
+
+With NVDA and Firefox, VoiceOver and Safari, and TalkBack on Android, switch
+lessons, step in both directions, finish and reset. Check for lost or duplicate
+speech from the selector, progress indicator and atomic status region. Verify
+own and stored addresses, targets and nullptr are readable without SVG.
+Check long option labels, text spacing, high-contrast themes, keyboard focus
+and touch scrolling in portrait and landscape on physical devices.
+Automated checks alone cannot establish WCAG conformance.
+
+Before running the checks, compare the lesson IDs and order in the selector
+with the fixture entries when changing the curriculum. The runner checks
+this match and compares each lesson's progress maximum with its fixture.
+For forced colors, inspect the active line triangle and arrowhead visually
+as well. Computed styles and sampled path positions cannot prove visibility
+against every background.
+
+## Local load timing
+
+After installing dependencies and Chromium as above, stop other test runs
+and run these commands from the repository root.
+
+```sh
+npm run build
+node checks/load-time.mjs
+```
+
+For the Milestone 7 environment, use
+`CHROMIUM_PATH=/usr/bin/chromium node checks/load-time.mjs` after building.
+The reference machine is a Debian 13 cloud workspace running Node 24.22.3
+and system Chromium 156.0.8078.79. The script prints the actual versions,
+five samples in milliseconds and their median.
+
+One headless Chromium process loads the production build from Vite preview
+on loopback five times sequentially at 1280 × 720 with default zoom and
+no artificial CPU or network throttling. Each navigation starts in a fresh
+browser context. All five runs count, including the first. The browser
+process and OS caches may warm across runs.
+
+The metric is Navigation Timing's `loadEventEnd`, measured from navigation
+start through completion of the window load event. Waiting for the lesson
+selector verifies rendering but adds nothing to the recorded timing.
+Browser startup, build time and server startup are outside the measurement.
+Machine load and browser versions affect results. This local check cannot
+predict hosted performance, user interaction latency or Core Web Vitals.

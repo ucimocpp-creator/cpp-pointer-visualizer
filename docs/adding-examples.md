@@ -29,3 +29,13 @@ When teaching null pointers, explicitly warn that reading or writing through
 a null pointer causes undefined behavior. Keep that warning in the step
 where the pointer is cleared. Content tests check the warning independently
 of the engine.
+
+## Browser fixtures
+
+Update the lesson table in the README and add an entry in registry order to
+`checks/fixtures.mjs`. Include the initial state. For example,
+`[null, null, 'x']` means no arrow before execution, no arrow after declaring
+the integer, then a connection from p to x. Write these expectations from
+the C++ statements independently of engine output. Run `npm run test:browser`.
+The current browser fixture format assumes at most one pointer named p.
+Extend it before adding lessons with other pointer names or aliases.

@@ -1,53 +1,139 @@
-# cpp-pointer-visualizer
-Interactive C++ pointer and memory visualization tool developed using AI-assisted software engineering.
+# Let's Learn C++ · C++ Pointer Visualizer
 
-## Chromium regression checks
+Step through short C++17 examples and see how each statement affects memory.
+The app simulates execution and addresses in your browser. It never compiles
+or runs C++ and requires no account, backend or API key.
 
-Use a supported Node.js version from package.json. From the repository root, run
+## Try a prediction
+
+Choose **Reassigning a Pointer**. Press **Next** four times. The highlighted
+statement `p = &y;` redirects the arrow. Compare the address of `p` with the
+address stored in it. Which value will change when you press **Next** again?
+
+The write `*p = 25;` changes `y` alone. Use **Previous** to check the earlier
+values or **Reset** to start over. Switching lessons starts at step zero.
+
+## Screenshots
+
+[![Desktop view of p pointing to y after reassignment](docs/screenshots/desktop.png)](docs/screenshots/desktop.png)
+
+<details>
+<summary>Mobile view of the same step</summary>
+
+<img src="docs/screenshots/mobile.png" width="375" alt="Stacked memory cards show p storing the address of y, with an arrow along the right edge">
+
+</details>
+
+## Lessons
+
+| Lesson | What to watch |
+| --- | --- |
+| 1. Variables and Memory | Assigning a new value leaves the address unchanged. |
+| 2. Creating a Pointer | A pointer has its own address and stores the address of another object. |
+| 3. Dereferencing a Pointer | An integer initialized from `*p` keeps its copy when the original changes. |
+| 4. Modifying Through a Pointer | Writing to `*p` updates the target. |
+| 5. Reassigning a Pointer | Redirecting `p` leaves both integers unchanged. |
+| 6. Null Pointers | `nullptr` designates no object. Dereferencing it would cause undefined behavior. |
+
+## Run locally
+
+Use Node.js 24 with npm. See [package.json](package.json) for supported versions.
 
 ```sh
+git clone https://github.com/ucimocpp-creator/cpp-pointer-visualizer.git
+cd cpp-pointer-visualizer
 npm ci
+npm run dev
+```
+
+Open the local URL Vite prints. To inspect the production build, run
+`npm run build` followed by `npm run preview`. No C++ toolchain is required.
+
+## How it works
+
+React and strict TypeScript render the interface. Vite builds the app.
+The engine generates immutable snapshots from typed instructions. Navigation
+selects a snapshot by index, so stepping backward restores all panels together.
+
+```mermaid
+flowchart TD
+  Lessons[Typed lesson registry] -->|instructions| Engine[TypeScript simulation engine]
+  Lessons -->|source lines| Code[Code viewer]
+  Engine -->|immutable history| Hook[useSimulation]
+  Controls[Lesson selector and controls] -->|selection and step| Hook
+  Hook -->|active line| Code
+  Hook -->|current snapshot| Memory[Memory cards]
+  Hook --> Status[Progress and explanation]
+  Memory -->|targets and measured bounds| SVG[Decorative SVG arrows]
+```
+
+See [architecture](docs/architecture.md), the [simulation API](docs/simulation.md)
+and [adding a lesson](docs/adding-examples.md).
+
+## Quality checks
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run Vitest and React Testing Library once |
+| `npm run test:watch` | Rerun affected tests during development |
+| `npm run test:coverage` | Inspect V8 coverage for missing behaviors |
+| `npm run lint` | Check ESLint and React Hooks rules |
+| `npm run typecheck` | Check strict TypeScript |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm audit` | Check the locked dependency tree against npm advisories |
+
+For Playwright and axe-core validation, install Chromium once and run the suite.
+
+```sh
 npx playwright install --with-deps chromium
 npm run test:browser
 ```
 
-If Chromium is already installed, skip the browser download and run
-`CHROMIUM_PATH=/usr/bin/chromium npm run test:browser` on Linux.
-The command builds the app and serves it on loopback for the duration of the checks.
-Playwright drives Chromium and axe-core evaluates the rendered page. Both are
-development dependencies. No external application service or account is needed.
+The [browser and accessibility guide](docs/browser-testing.md) covers system
+Chromium, native zoom, failure reporting and manual screen-reader checks.
 
-The runner exits nonzero on a failed assertion, axe violation or browser error.
-Keep stderr in CI logs. Lines starting with `MANUAL REVIEW` contain incomplete
-axe results by lesson, step, rule and selector. These require human judgment and
-do not fail the run. Axe runs WCAG A/AA tagged rules at 320 × 568 across all 26
-states. Review contrast on the patterned memory background and decorative glyphs,
-and verify that definition labels do not duplicate terms or hide memory values.
+### Coverage scope
 
-### What the checks exercise
+Vitest collects V8 coverage for runtime modules loaded by the test suite.
+The current report covers `src/app/App.tsx`, the React components and SVG
+layout helper under `src/components`, the lesson modules and registry in
+`src/examples`, `src/hooks/useSimulation.ts` and the simulation engine,
+memory, operations and validation modules under `src/simulation`.
 
-- `checks/fixtures.mjs` specifies expected arrow targets independently of React.
-  Seven viewport sizes × 26 forward states give 182 baseline checks. Backward,
-  reset and live resize checks are additional. Update fixtures when changing lessons.
-- Viewport resizing changes available space. Native 200% and 400% zoom use
-  Chromium's default zoom preference in temporary profiles with a 1280 × 960
-  window. Width and device pixel ratio must match the zoom before checks run.
-  The runner converts resize widths from CSS pixels to window pixels at each zoom.
-- All lessons run with WCAG text spacing at normal and both enlarged zoom levels.
-  Forced colors are emulated on desktop and mobile. Checks use computed styles,
-  SVG endpoint geometry and sampled path points. They cannot assess every theme.
-- Held Enter and Space exercise both boundaries. Repeated keydowns are canceled
-  inside the controls so a focus change cannot reverse direction. Native initial
-  activation and fresh presses remain available without timers. Focus and hit
-  testing after scrolling cover sticky and short-screen static controls.
-  The 44 CSS pixel minimum is a project target for buttons and the selector.
+The percentages exclude the unimported entry point `src/main.tsx`, type-only
+`src/simulation/types.ts`, tests and setup, browser scripts in `checks/`,
+build configuration and other unimported files. CSS modules may appear with
+zero statements. These numbers measure neither styling nor browser behavior.
+Inspect `coverage/index.html` for the current file list. Run the browser
+checks separately. See [local load timing](docs/browser-testing.md#local-load-timing)
+for the five-run measurement procedure.
 
-### Manual checks still needed
+## AI-assisted development
 
-With NVDA and Firefox, VoiceOver and Safari, and TalkBack on Android, switch
-lessons, step in both directions, finish and reset. Check for lost or duplicate
-speech from the selector, progress indicator and atomic status region. Verify
-own and stored addresses, targets and nullptr are readable without SVG.
-Check long option labels, text spacing, high-contrast themes, keyboard focus
-and touch scrolling in portrait and landscape on physical devices.
-Automated checks alone cannot establish WCAG conformance.
+This project uses OpenAI Codex for scoped implementation, review and testing.
+Start with [AGENTS.md](AGENTS.md) and agree on acceptance criteria. Work on a
+feature branch from current main. Ask Codex to reproduce defects with a test,
+review the diff independently and report validation results and limitations.
+Human reviewers verify C++ semantics, lesson wording and visual behavior.
+Obtain explicit approval before committing, pushing or deploying.
+
+## Limits and roadmap
+
+The six predefined snippets use one scope, signed 32-bit simulated integers
+and pointers to integers. Address spacing is illustrative. The simulator
+does not model pointer copying, arithmetic, object lifetimes or arbitrary
+source input. Dense SVG connections can overlap. Text descriptions remain
+available when arrows cannot be drawn.
+
+Future work includes GitHub Actions for validation, testing on physical
+devices with screen readers, and browser checks beyond Chromium. Automated
+checks alone cannot establish WCAG conformance.
+
+### Milestone 8 deployment prerequisite
+
+The default Vite build assumes the site root. GitHub Pages project hosting
+under `/cpp-pointer-visualizer/` requires that base path when building.
+Before deployment, configure the project base and serve the resulting build
+under that prefix locally. Verify that the JavaScript, CSS, favicon and
+branding image load from the project path and that lesson navigation works
+after a reload. Root-level preview checks alone cannot verify this.
