@@ -10,7 +10,7 @@ lines and checks that each line ID corresponds to the displayed code.
 `generateHistory(steps, introduction?)` returns a frozen array of
 `ExecutionSnapshot` objects. Each `SimulationStep` has a unique nonblank
 `id`, a nonblank `lineId`, an English `explanation` and an `operation`.
-Line IDs may repeat. The optional introduction must be nonblank.
+The engine permits repeated line IDs. The lesson builder requires unique line IDs. The optional introduction must be nonblank.
 
 | Operation kind | Other fields | Effect |
 | --- | --- | --- |
@@ -52,7 +52,8 @@ as simulated.
 
 ## Validation and identity
 
-Each operation requires exactly the fields in its row plus `kind`.
+Each operation must supply `kind` and all fields in its row as own properties.
+Unexpected enumerable string fields are rejected.
 Malformed instructions, invalid references and null dereferences throw
 `SimulationError` exported by the engine. Numeric inputs outside the
 signed integer domain retain the documented `RangeError` behavior.
@@ -70,3 +71,11 @@ replaces only that pointer. Writing through it replaces only the target.
 pointers initially designate the same object if non-null. Reassigning
 `p` leaves `q` unchanged. Copying a pointer value is outside the MVP.
 Two pointers can independently take the address of the same integer.
+
+## Operation prototypes
+
+A null-prototype operation is valid when it supplies every required field.
+Inherited values cannot supply missing fields, including a missing pointer
+target even if the inherited value is null. Validation uses `Object.hasOwn`.
+An inherited `hasOwnProperty` method is ignored. An enumerable own property
+of that name is rejected as an extra field.
