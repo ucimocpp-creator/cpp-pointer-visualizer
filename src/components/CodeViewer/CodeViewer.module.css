@@ -1,0 +1,35 @@
+.editor {
+  background: #14213c;
+  color: #f3f6ff;
+  --border: #31405b;
+}
+.editor h2 span { color: #90baff; }
+.editor ol {
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+  counter-reset: line;
+}
+.editor li {
+  display: flex;
+  align-items: baseline;
+  counter-increment: line;
+  padding: .55rem .75rem;
+  border-left: 4px solid transparent;
+  font: 1.1rem/1.35 monospace;
+  overflow-wrap: anywhere;
+}
+.editor li::before {
+  content: counter(line);
+  min-width: 2.2rem;
+  color: #a8b9d5;
+  font-size: .9rem;
+  text-align: center;
+  margin-right: .65rem;
+}
+.editor [aria-current] {
+  background: #254782;
+  border-color: #76e4d4;
+  font-weight: bold;
+}
+.editor [aria-current]::before { color: #fff; }
