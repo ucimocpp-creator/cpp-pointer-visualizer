@@ -1,4 +1,4 @@
-/* global document, scrollTo, innerWidth, devicePixelRatio, requestAnimationFrame, getComputedStyle */
+/* global document, scrollTo, innerWidth, innerHeight, devicePixelRatio, requestAnimationFrame, getComputedStyle */
 import console from 'node:console'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -9,6 +9,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { sizes, spacing, targets } from './fixtures.mjs'
 import { layoutError, visibleFocus } from './layout.mjs'
+import { checkPages } from './pages.mjs'
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 let scans = 0
@@ -110,9 +111,12 @@ async function run(url, zoom) {
       const [page] = context.pages()
       page.setDefaultTimeout(5000)
       await page.goto(url)
+      console.log('Chromium', context.browser()?.version(), 'zoom', zoom)
+      await page.getByRole('combobox').waitFor()
+      if (zoom === 1) await checkPages(page)
       const ids = await page.locator('select option').evaluateAll(options => options.map(option => option.value))
       assert.deepEqual(ids, Object.keys(targets), 'Browser fixtures must cover every lesson in order')
-      assert.deepEqual(await page.evaluate(() => [innerWidth, devicePixelRatio]), [1280 / zoom, zoom])
+      assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [1280 / zoom, 960 / zoom, zoom])
       if (zoom === 1) {
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
         for (const [width, height] of sizes) {

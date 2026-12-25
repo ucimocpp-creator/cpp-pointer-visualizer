@@ -84,3 +84,40 @@ selector verifies rendering but adds nothing to the recorded timing.
 Browser startup, build time and server startup are outside the measurement.
 Machine load and browser versions affect results. This local check cannot
 predict hosted performance, user interaction latency or Core Web Vitals.
+
+## Production path and file checks
+
+Vite preview supplies the production URL to both browser scripts. For local
+development the Vite server still uses `/`. The production suite explicitly
+requires `/cpp-pointer-visualizer/`. It verifies same-origin module, stylesheet,
+favicon and header image URLs, status codes and content types. Both images
+share the same SVG. The exact file list in `dist/` must match the entry page
+and those assets. Extra files and symlinks fail validation.
+
+Each lesson runs at the project path. A separate reload check advances each
+lesson once and verifies a fresh start at lesson one, step zero, with a
+loaded logo. Progress lives only in memory. CI calls `node checks/browser.mjs`
+after building once. Local `npm run test:browser` includes the build.
+
+## Hosted CI verification pending
+
+The first successful GitHub-hosted workflow run is still pending. Local system
+Chromium results do not establish managed browser compatibility. Reproduce the
+CI browser steps on a clean Ubuntu 24.04 runner with Node 24 and npm.
+
+```sh
+unset CHROMIUM_PATH
+npm ci
+npm run build
+./node_modules/.bin/playwright install --with-deps --no-shell chromium
+node checks/browser.mjs
+```
+
+The lockfile pins Playwright and its managed Chromium revision. The explicit
+`chromium` channel uses the full browser in headless mode. The separate headless
+shell is unnecessary. The job caches npm downloads only. Check the logged
+browser version and verify all three profiles start with the expected CSS
+width, height and device pixel ratio (1280×960 at 1, 640×480 at 2 and
+320×240 at 4). Native zoom depends on Chromium's profile preference format.
+If the browser changes that format, investigate before publishing. Never
+substitute a resized viewport or suppress a failed zoom assertion.
