@@ -1,3 +1,4 @@
+import { recordView } from './analytics/views'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
@@ -11,3 +12,5 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
+
+void recordView(import.meta.env.PROD && import.meta.env.MODE === 'production')

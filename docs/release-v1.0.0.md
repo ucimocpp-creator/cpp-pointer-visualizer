@@ -9,7 +9,9 @@ the arrow from a pointer to its target, then go back to compare the previous
 values. Try redirecting a pointer and predicting which integer the next write
 will change. Use the on-screen buttons or Tab and Enter or Space.
 
-The visualizer runs in a browser without a compiler, sign-in or app analytics.
+The visualizer runs in a browser without a compiler or sign-in.
+[Optional analytics](analytics.md) is off by default. Open Analytics and
+privacy to allow or stop counting future loads in this browser.
 Execution and addresses are simulated. Examples use signed 32-bit integers
 and one scope. Arbitrary code, pointer arithmetic and lifetime management
 are outside this release. Text labels describe relationships even without SVG.

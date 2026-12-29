@@ -9,7 +9,9 @@ history per selection and resets the index when switching lessons.
 Components read the same snapshot so Previous restores the code highlight,
 explanation, and memory together. Cards use the engine's `resolveTarget`
 to distinguish a pointer's own address from the address it stores.
-Keep future anonymous aggregate analytics outside the engine and disabled by default.
+The entry module invokes the optional [view counter](analytics.md) outside
+React so component renders cannot duplicate events. The preference control
+uses the same privacy checks. No simulation data reaches the counter.
 
 Vitest defaults to Node to keep simulation tests independent of browser APIs.
 Use the jsdom environment directive for React tests. Run `npm test` once,

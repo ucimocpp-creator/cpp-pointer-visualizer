@@ -121,3 +121,18 @@ width, height and device pixel ratio (1280×960 at 1, 640×480 at 2 and
 320×240 at 4). Native zoom depends on Chromium's profile preference format.
 If the browser changes that format, investigate before publishing. Never
 substitute a resized viewport or suppress a failed zoom assertion.
+
+## Analytics isolation
+
+The Chromium suite also opens two tabs in the disposable test profile.
+`checks/analytics.mjs` intercepts the production URL and serves local build
+files. It mocks the collector with HTTP 503 and aborts every other request.
+Service workers are blocked. Only after routing is installed does the test
+simulate a non-automated browser. It checks default-off behavior, cross-tab
+preference changes, reloads, and the absence of duplicate requests during
+lesson changes and rerenders. No live collector is required.
+
+With opt-in saved, two additional isolated tabs simulate Do Not Track and
+Global Privacy Control separately. Each must display the privacy override
+without losing the saved choice or attempting a new view. Component tests
+also verify that clearing storage resets consent across rerenders.
