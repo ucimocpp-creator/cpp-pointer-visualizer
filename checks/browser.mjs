@@ -10,6 +10,7 @@ import { preview } from 'vite'
 import { sizes, spacing, targets } from './fixtures.mjs'
 import { layoutError, visibleFocus } from './layout.mjs'
 import { checkPages } from './pages.mjs'
+import { checkAnalytics } from './analytics.mjs'
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 let scans = 0
@@ -80,7 +81,7 @@ async function scrollCheck(page, sticky) {
   await page.selectOption('select', 'pointer-reassignment')
   for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).press('Enter')
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
-  const group = page.getByRole('group')
+  const group = page.getByRole('group', { name: 'Execution controls' })
   assert.equal(await group.evaluate(el => getComputedStyle(el.parentElement).position), sticky ? 'sticky' : 'static')
   if (sticky) {
     assert(await page.getByRole('button', { name: 'Previous' }).evaluate(visibleFocus))
@@ -105,7 +106,7 @@ async function run(url, zoom) {
       partition: { default_zoom_level: { x: Math.log(zoom) / Math.log(1.2) } },
     }))
     const context = await chromium.launchPersistentContext(profile, {
-      executablePath: env.CHROMIUM_PATH, channel: 'chromium', viewport: { width: 1280, height: 960 },
+      executablePath: env.CHROMIUM_PATH, channel: 'chromium', serviceWorkers: 'block', viewport: { width: 1280, height: 960 },
     })
     try {
       const [page] = context.pages()
@@ -137,6 +138,7 @@ async function run(url, zoom) {
       }
       await page.addStyleTag({ content: spacing })
       await lessons(page, zoom + 'x text spacing')
+      if (zoom === 1) await checkAnalytics(context)
     } finally {
       await context.close()
     }

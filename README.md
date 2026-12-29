@@ -98,7 +98,7 @@ Chromium, native zoom, failure reporting and manual screen-reader checks.
 Vitest collects V8 coverage for runtime modules loaded by the test suite.
 The current report covers `src/app/App.tsx`, the React components and SVG
 layout helper under `src/components`, the lesson modules and registry in
-`src/examples`, `src/hooks/useSimulation.ts` and the simulation engine,
+`src/examples`, `src/hooks/useSimulation.ts`, the view counter under `src/analytics` and the simulation engine,
 memory, operations and validation modules under `src/simulation`.
 
 The percentages exclude the unimported entry point `src/main.tsx`, type-only
@@ -137,8 +137,11 @@ checks the prefixed assets, reloads and the exact public file list.
 
 GitHub Actions validates pull requests and pushes to main with Node.js 24.
 Publishing requires a successful main push, explicit opt-in and the
-GitHub Pages environment. No analytics script is installed.
+GitHub Pages environment. Tamara Analytics is off by default. Open
+**Analytics and privacy** below the lessons to opt in to counting
+future loads in this browser. Do Not Track and Global Privacy Control take
+precedence. See the [privacy notice](https://tamara-analytics.novelpilot256.chatgpt.site/privacy).
 
 - [Repository settings, deployment and rollback](docs/deployment.md)
-- [Analytics options and recommendation](docs/analytics.md)
+- [Analytics behavior and data limits](docs/analytics.md)
 - [Changelog](CHANGELOG.md) and [proposed v1.0.0 notes](docs/release-v1.0.0.md)

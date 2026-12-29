@@ -1,3 +1,4 @@
+import { AnalyticsPreference } from '../components/AnalyticsPreference'
 import { CodeViewer } from '../components/CodeViewer/CodeViewer'
 import { ExampleSelector } from '../components/ExampleSelector/ExampleSelector'
 import { ExecutionControls } from '../components/ExecutionControls/ExecutionControls'
@@ -45,6 +46,7 @@ export function App() {
         </div>
         <p className={styles.notice}>Execution and memory addresses are simulated.</p>
       </main>
+      <footer className={styles.privacy}><AnalyticsPreference /></footer>
     </div>
   )
 }

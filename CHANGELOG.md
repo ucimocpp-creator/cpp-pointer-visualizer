@@ -10,6 +10,10 @@
 - Hardened instruction validation and added simulation, UI and Chromium checks.
 - Documented lesson authoring, accessibility checks and local timing.
 - Prepared project-path builds, GitHub Actions validation and opt-in Pages
-  deployment. Analytics remains disabled.
+  deployment.
+- Added Tamara Analytics for production page views, off by default. Explicit
+  opt-in applies to future loads and syncs across tabs. Do Not Track and
+  Global Privacy Control take precedence. Each eligible load makes at most
+  one attempt. Expanded regional Google referral recognition.
 
 See the [draft release notes](docs/release-v1.0.0.md).
